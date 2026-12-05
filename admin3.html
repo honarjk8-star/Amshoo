@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>أمشو — لوحة المدير</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0a121e;--bg2:#12223a;--card:#15283f;--line:#2a4163;--gold:#d8ad55;--gold2:#f2d794;--tx:#f4ecda;--mute:#93a6bd;--ok:#4cc38a;--warn:#f59e3d;--new:#4db8ff;--bad:#ef6a6a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;line-height:1.6}
+h1,h2,h3{font-family:'Noto Naskh Arabic',Tahoma,sans-serif;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px 40px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold2);padding:7px 14px;border-radius:999px;transition:.2s}
+.btn:hover{background:var(--gold);color:#1a1405}.btn.fill{background:var(--gold);color:#1a1405;font-weight:700}.btn.red{border-color:var(--bad);color:var(--bad)}.btn.red:hover{background:var(--bad);color:#fff}
+.btn.sm{padding:3px 11px;font-size:13px}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+textarea{min-height:70px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+#login{max-width:360px;margin:12vh auto;padding:24px;border:1px solid var(--gold);border-radius:18px;background:var(--bg2)}
+#login h1{color:var(--gold2);text-align:center;margin-bottom:14px}#login input{margin-bottom:10px;direction:ltr;text-align:center}
+.err{color:var(--bad);min-height:22px;font-size:14px;text-align:center}
+top-bar,.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.top h1{color:var(--gold2);font-size:26px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.st b{display:block;font-size:24px}.st span{font-size:12px;color:var(--mute)}
+.c1{color:var(--gold2)}.c2{color:var(--ok)}.c3{color:var(--warn)}.c4{color:var(--new)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips span{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:1px 11px;font-size:13px}.chips b{color:var(--gold2)}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin:14px 0}
+@media(max-width:640px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/3}.stats{grid-template-columns:repeat(2,1fr)}}
+.it{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.it .m{flex:1;min-width:180px}.it small{display:block;color:var(--mute)}
+.bd{font-size:12px;padding:1px 10px;border-radius:999px;border:1px solid}.s-c{color:var(--ok)}.s-i{color:var(--warn)}
+.nw.on{background:var(--new);border-color:var(--new);color:#06223a;font-weight:700}
+dialog{background:var(--bg2);color:var(--tx);border:1px solid var(--gold);border-radius:18px;padding:18px;width:min(720px,95vw);max-height:90vh}
+dialog::backdrop{background:rgba(5,10,18,.75)}
+.sec{color:var(--gold2);font:700 18px 'Noto Naskh Arabic',Tahoma;margin:14px 0 6px;border-bottom:1px solid var(--line)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.g2{grid-template-columns:1fr}}.g2 .w{grid-column:1/-1}
+.bar{position:sticky;bottom:-18px;background:var(--bg2);padding:12px 0 2px;display:flex;gap:8px;margin-top:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--gold);color:#1a1405;padding:8px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50}#toast.show{opacity:1;transform:translateX(-50%)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tb.on{background:var(--gold);color:#1a1405;font-weight:700}.cd{font-family:monospace;direction:ltr;font-size:15px;letter-spacing:1px}.pr{display:grid;grid-template-columns:auto 2fr 1fr 1fr;gap:8px;align-items:end;margin-bottom:8px}.pr input[type=checkbox]{width:auto;margin-bottom:12px}.s-n{color:var(--new)}.s-e{color:var(--mute)}
+.note{color:var(--mute);text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<div id="login"><h1>لوحة المدير</h1><input id="em" type="email" placeholder="الإيميل" autocomplete="username"><input id="pw" type="password" placeholder="الباسورد" autocomplete="current-password"><p class="err" id="er"></p><button class="btn fill" id="lg" style="width:100%">دخول</button><a class="btn" href="index.html" style="display:block;text-align:center;margin-top:10px;text-decoration:none">← الرجوع للرئيسية</a></div>
+
+<div class="wrap" id="app" hidden>
+<div class="top"><h1>أمشو — لوحة المدير</h1><div style="display:flex;gap:8px"><a class="btn sm" href="index.html" style="text-decoration:none">← الرجوع للرئيسية</a><button class="btn sm" id="out">خروج</button></div></div>
+<div class="tabs"><button class="btn tb on" data-t="m">المجمعات</button><button class="btn tb" data-t="c">الأكواد والاشتراكات</button></div>
+<div id="mainP"><div class="stats"><div class="st"><b class="c1" id="a1">0</b><span>كل المجمعات</span></div><div class="st"><b class="c2" id="a2">0</b><span>مكتمل</span></div><div class="st"><b class="c3" id="a3">0</b><span>غير مكتمل</span></div><div class="st"><b class="c4" id="a4">0</b><span>جديد</span></div></div>
+<div class="chips" id="gc"></div>
+<h2>المجمعات</h2>
+<div class="tools"><input id="q" placeholder="ابحث باسم المجمع أو الشركة أو الموقع"><select id="fg"></select><select id="fs"><option value="">كل الحالات</option><option value="completed">مكتمل</option><option value="incomplete">غير مكتمل</option><option value="new">جديد</option></select><button class="btn fill" id="add">+ إضافة</button></div>
+<div id="list"></div></div>
+<div id="codesP" hidden>
+<h2>الاشتراكات والأسعار</h2><p class="note" style="text-align:right;padding:4px 0">عدّل السعر والمدة، وعطّل أي مستوى لا تريده (للاشتراك الواحد عطّل الأول).</p>
+<div id="pl"></div><p class="err" id="pm"></p><button class="btn sm fill" id="ps">حفظ الأسعار</button>
+<h2 style="margin-top:22px">توليد أكواد</h2>
+<div class="tools"><select id="gp"></select><input id="gn" type="number" min="1" max="50" value="5" placeholder="العدد"><input id="gnote" placeholder="ملاحظة (اختياري)"><button class="btn fill" id="gg">توليد</button></div>
+<div class="stats" id="cs"></div>
+<div class="tools" style="grid-template-columns:1fr auto"><select id="cf"><option value="">كل الأكواد</option><option value="new">غير مستخدم</option><option value="act">فعال</option><option value="exp">منتهي</option></select><button class="btn sm" id="cu">نسخ غير المستخدمة</button></div>
+<div id="cl"></div></div>
+</div>
+
+<dialog id="fd"><h2 id="ft"></h2><div id="ff"></div><div class="bar"><button class="btn fill" id="sv">حفظ</button><button class="btn" id="cx">إلغاء</button></div></dialog>
+<dialog id="cd"><h3>تأكيد الحذف</h3><p id="cm"></p><div style="display:flex;gap:8px"><button class="btn red" id="cy">نعم، احذف</button><button class="btn" id="cn">تراجع</button></div></dialog>
+<div id="toast"></div>
+
+<script>
+const U='https://aopcwvhpfeosuovaieum.supabase.co',K='sb_publishable_AKf3EQ6UcNiG1Cx_PZQ3oA_uHQeXPya';
+const GOV=['بغداد','البصرة','نينوى','أربيل','السليمانية','دهوك','كركوك','الأنبار','ديالى','صلاح الدين','بابل','كربلاء','النجف','واسط','ذي قار','ميسان','المثنى','القادسية'];
+const SK={completed:'مكتمل',partial_delivery:'تسليم جزئي',in_progress:'قيد التنفيذ',marketing:'تسويق وإعادة بيع',licensed:'مرخّص (الحالة غير مثبتة)',humanitarian:'مشروع إنساني',stalled:'متعثر أو إنذار',cancelled:'ملغى',verify_only:'سجل تحقق فقط',unknown:'غير محدد'};
+const BT={block:'طابوق',ready:'جاهز',mixed:'مختلط',unknown:'غير محدد'},PT={horizontal:'أفقي (بيوت)',vertical:'عمودي (شقق)',mixed:'مختلط',unknown:'غير محدد'},CL={good:'جيد / رسمي',medium:'متوسط',limited:'محدود، يحتاج تحقق'};
+/* [مفتاح، تسمية، نوع، خيارات، عريض] */
+const SEC=[['البيانات الأساسية',[['name','اسم المجمع','t'],['gov','المحافظة','s',Object.fromEntries(GOV.map(g=>[g,g]))],['city','المدينة','t'],['locx','الموقع / الحي','t'],['co','الشركة المنفذة','t'],['map','رابط الخريطة','t']]],
+['البناء والحالة',[['b','نوع البناء','s',BT],['pt','نوع المجمع','s',PT],['ptt','وصف نوع المجمع','t'],['sk','حالة المجمع','s',SK],['stt','وصف الحالة','t'],['pp','نسبة الإنجاز %','n'],['ppd','تاريخ نسبة الإنجاز','t'],['dd','تاريخ آخر مستجد','t'],['bm','مواد البناء والتقنيات','a',0,1]]],
+['الوحدات والأسعار',[['ud','عدد الوحدات (رقم)','n'],['udt','وصف عدد الوحدات','t'],['ed','عدد الوحدات المنجزة (رقم)','n'],['edt','وصف المنجزة','t'],['prt','الأسعار','a',0,1]]],
+['التقييم والمصادر',[['adm','تقييم الإدارة (0-100)','n'],['adn','ملاحظة تقييم الإدارة','t'],['cl','جودة المصدر','s',CL],['su','رابط المصدر','t'],['nt','ملاحظات','a',0,1]]]];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tok=null,rt=null,rows=[],cur=null,delId=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
+async function auth(body,g){const r=await fetch(U+'/auth/v1/token?grant_type='+g,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error('x');tok=j.access_token;rt=j.refresh_token;try{sessionStorage.setItem('rt',rt)}catch(e){}}
+async function api(p,o={},again=true){const r=await fetch(U+'/rest/v1/'+p,{...o,headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation',...(o.headers||{})}});
+if(r.status===401&&again&&rt){try{await auth({refresh_token:rt},'refresh_token');return api(p,o,false)}catch(e){logout();throw e}}
+if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.message||'خطأ '+r.status)}return r.status===204?null:r.json()}
+function logout(){tok=rt=null;try{sessionStorage.removeItem('rt')}catch(e){}$('#app').hidden=true;$('#login').hidden=false}
+async function start(){$('#login').hidden=true;$('#app').hidden=false;try{rows=await api('complexes?select=*&order=created_at.asc')}catch(e){toast(e.message);return}
+if(!rows.length)$('#list').innerHTML='<p class="note">لا توجد بيانات، أو هذا الحساب ليس مديراً. تأكد أن إيميلك مضاف بجدول admins.</p>';render()}
+$('#lg').onclick=async()=>{$('#er').textContent='';try{await auth({email:$('#em').value.trim(),password:$('#pw').value},'password');start()}catch(e){$('#er').textContent='الإيميل أو الباسورد غير صحيح'}};
+$('#pw').onkeydown=e=>e.key==='Enter'&&$('#lg').click();$('#out').onclick=logout;
+(async()=>{let s=null;try{s=sessionStorage.getItem('rt')}catch(e){}if(s){try{await auth({refresh_token:s},'refresh_token');start()}catch(e){}}})();
+$('#fg').innerHTML='<option value="">كل المحافظات</option>'+GOV.map(g=>`<option>${g}</option>`).join('');
+function render(){const c=[0,0,0,0],pg={};rows.forEach(r=>{c[0]++;r.status==='completed'?c[1]++:c[2]++;if(r.is_new)c[3]++;pg[r.gov]=(pg[r.gov]||0)+1});c.forEach((v,i)=>$('#a'+(i+1)).textContent=v);
+$('#gc').innerHTML=Object.entries(pg).map(([g,n])=>`<span>${esc(g)}: <b>${n}</b></span>`).join('');
+const q=$('#q').value.trim().toLowerCase(),fg=$('#fg').value,fs=$('#fs').value;
+const L=rows.filter(r=>(!fg||r.gov===fg)&&(!fs||(fs==='new'?r.is_new:r.status===fs))&&(!q||[r.name,r.company,r.location].join(' ').toLowerCase().includes(q)));
+$('#list').innerHTML=L.length?L.map(r=>`<div class="it"><div class="m"><b>${esc(r.name)}</b><small>${esc(r.gov)} · ${esc(r.location||'—')} · ${esc(r.company||'بدون شركة')}</small></div><span class="bd ${r.status==='completed'?'s-c':'s-i'}">${esc(SK[r.data?.sk]||(r.status==='completed'?'مكتمل':'غير مكتمل'))}</span><button class="btn sm nw ${r.is_new?'on':''}" data-a="new" data-id="${r.id}">جديد</button><button class="btn sm" data-a="ed" data-id="${r.id}">تعديل</button><button class="btn sm red" data-a="del" data-id="${r.id}">حذف</button></div>`).join(''):(rows.length?'<p class="note">لا نتائج.</p>':$('#list').innerHTML)}
+['#q','#fg','#fs'].forEach(s=>$(s).oninput=render);
+$('#list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const r=rows.find(x=>x.id===b.dataset.id);if(!r)return;
+if(b.dataset.a==='new'){try{const n=await api('complexes?id=eq.'+r.id,{method:'PATCH',body:JSON.stringify({is_new:!r.is_new})});Object.assign(r,n[0]);render()}catch(x){toast(x.message)}}
+else if(b.dataset.a==='ed')openForm(r);else{delId=r.id;$('#cm').textContent='سيتم حذف «'+r.name+'» نهائياً من الموقع.';$('#cd').showModal()}};
+$('#cn').onclick=()=>$('#cd').close();
+$('#cy').onclick=async()=>{try{await api('complexes?id=eq.'+delId,{method:'DELETE'});rows=rows.filter(r=>r.id!==delId);$('#cd').close();render();toast('تم الحذف')}catch(x){toast(x.message)}};
+function openForm(r){cur=r;const d=r?{...r.data,gov:r.gov}:{gov:'',sk:'unknown',b:'unknown',pt:'unknown',cl:'medium'};$('#ft').textContent=r?'تعديل المجمع':'إضافة مجمع';
+$('#ff').innerHTML=SEC.map(([t,f])=>`<div class="sec">${t}</div><div class="g2">`+f.map(([k,l,ty,o,w])=>{const v=d[k]??'';const inp=ty==='s'?`<select id="f_${k}">${k==='gov'?'<option value="">اختر</option>':''}${Object.entries(o).map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`:ty==='a'?`<textarea id="f_${k}">${esc(v)}</textarea>`:`<input id="f_${k}" ${ty==='n'?'type="number" step="any"':''} value="${esc(v)}">`;return`<div class="${w?'w':''}"><label>${l}</label>${inp}</div>`}).join('')+'</div>').join('')+
+`<div class="sec">العرض</div><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="f_isnew" style="width:auto"${r&&r.is_new?' checked':''}> مجمع جديد (يظهر بعداد "الجديد")</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:6px"><input type="checkbox" id="f_pub" style="width:auto"${d.pub===false?'':' checked'}> منشور</label>`;
+$('#fd').showModal()}
+$('#add').onclick=()=>openForm(null);$('#cx').onclick=()=>$('#fd').close();
+$('#sv').onclick=async()=>{const d={...(cur?cur.data:{id:'adm-'+Date.now(),code:null})};
+SEC.forEach(([,f])=>f.forEach(([k,,ty])=>{if(k==='gov')return;const v=$('#f_'+k).value.trim();d[k]=v===''?null:(ty==='n'?Number(v):v)}));
+const gov=$('#f_gov').value;if(!d.name||!gov){toast('اسم المجمع والمحافظة مطلوبين');return}
+d.g=GOV.indexOf(gov);d.pub=$('#f_pub').checked;d.up=new Date().toISOString().slice(0,10);
+const rec={gov,name:d.name,location:d.locx||d.city||null,units:d.ud!=null?Math.round(d.ud):null,company:d.co||null,status:d.sk==='completed'?'completed':'incomplete',is_new:$('#f_isnew').checked,data:d};
+try{if(cur){const n=await api('complexes?id=eq.'+cur.id,{method:'PATCH',body:JSON.stringify(rec)});Object.assign(cur,n[0])}else{const n=await api('complexes',{method:'POST',body:JSON.stringify(rec)});rows.push(n[0])}
+$('#fd').close();render();toast('تم الحفظ')}catch(x){toast(x.message)}};
+
+const DEF=[{level:1,name:'المستوى الأول',price:5000,hours:24,on:false,items:[]},{level:2,name:'الاشتراك لإظهار التفاصيل والمجمعات',price:5000,hours:24,items:['أسماء المجمعات ومواقعها','كل التفاصيل والتقارير','المقارنة بين المجمعات','التصويت والتقييم']}];
+let plans=[],codes=[];const SITE='https://honarjk8-star.github.io/Amshoo/';
+function tab(t){$('#mainP').hidden=t!=='m';$('#codesP').hidden=t!=='c';document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='c')loadCodes()}
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+async function loadCodes(){plans=DEF;$('#pm').textContent='';
+try{const p=await api('app_settings?key=eq.plans&select=value');if(p[0]&&Array.isArray(p[0].value)&&p[0].value.length)plans=p[0].value}catch(e){$('#pm').textContent='تعذر قراءة الأسعار المحفوظة ('+e.message+'). تظهر الأسعار الافتراضية، وشغّل ملفي SQL رقم 3 و4 لحفظها.'}
+renderPlans();
+try{codes=await api('access_codes?select=*&order=created_at.desc&limit=300')}catch(e){$('#cl').innerHTML='<p class="note">تعذر تحميل الأكواد: '+esc(e.message)+'</p>';return}
+renderCodes()}
+function renderPlans(){$('#pl').innerHTML=plans.map((p,i)=>`<div class="pr"><div><label>مفعّل</label><input type="checkbox" data-i="${i}" data-k="on"${p.on!==false?' checked':''}></div><div><label>المستوى ${p.level}: الاسم</label><input data-i="${i}" data-k="name" value="${esc(p.name)}"></div><div><label>السعر (د.ع)</label><input type="number" data-i="${i}" data-k="price" value="${p.price}"></div><div><label>المدة (ساعة)</label><input type="number" data-i="${i}" data-k="hours" value="${p.hours}"></div></div>`).join('');
+$('#gp').innerHTML=plans.filter(p=>p.on!==false).map(p=>`<option value="${p.level}">${esc(p.name)} — ${p.price} د.ع / ${p.hours} ساعة</option>`).join('')}
+$('#ps').onclick=async()=>{document.querySelectorAll('#pl [data-k]').forEach(e=>{const p=plans[e.dataset.i],k=e.dataset.k;p[k]=k==='on'?e.checked:(k==='name'?e.value.trim():Number(e.value))});
+try{await api('app_settings',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({key:'plans',value:plans})});renderPlans();toast('تم حفظ الأسعار')}catch(e){toast(e.message)}};
+function gen(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(12));let s='';b.forEach((x,i)=>{s+=A[x%32];if(i%4===3&&i<11)s+='-'});return s}
+$('#gg').onclick=async()=>{const lv=Number($('#gp').value)||(plans[0]&&plans[0].level)||1,pl=plans.find(p=>p.level===lv)||plans[0]||DEF[0],n=Math.min(50,Math.max(1,Number($('#gn').value)||1)),note=$('#gnote').value.trim()||null;
+const rows=Array.from({length:n},()=>({code:gen(),level:lv,hours:pl.hours,note}));
+try{const r=await api('access_codes',{method:'POST',body:JSON.stringify(rows)});codes=r.concat(codes);renderCodes();toast('تم توليد '+n+' كود')}catch(e){toast(e.message)}};
+const cst=c=>!c.device_id?'new':(c.expires_at&&new Date(c.expires_at)>Date.now()?'act':'exp');
+const CN={new:'غير مستخدم',act:'فعال',exp:'منتهي'},CC={new:'s-n',act:'s-c',exp:'s-e'};
+function renderCodes(){const f=$('#cf').value,cnt={new:0,act:0,exp:0};let inc=0;codes.forEach(c=>{const s=cst(c);cnt[s]++;if(s!=='new'){const p=plans.find(p=>p.level===c.level);inc+=p?p.price:0}});
+$('#cs').innerHTML=`<div class="st"><b class="c4">${cnt.new}</b><span>غير مستخدم</span></div><div class="st"><b class="c2">${cnt.act}</b><span>فعال</span></div><div class="st"><b>${cnt.exp}</b><span>منتهي</span></div><div class="st"><b class="c1">${inc.toLocaleString('en-US')}</b><span>دخل تقديري (د.ع)</span></div>`;
+$('#cl').innerHTML=codes.filter(c=>!f||cst(c)===f).map(c=>{const s=cst(c);return`<div class="it"><div class="m"><b class="cd">${esc(c.code)}</b><small>مستوى ${c.level} · ${c.hours} ساعة${c.note?' · '+esc(c.note):''}${c.expires_at?' · ينتهي '+new Date(c.expires_at).toLocaleString('ar-IQ'):''}</small></div><span class="bd ${CC[s]}">${CN[s]}</span><button class="btn sm" data-c="cp" data-k="${esc(c.code)}">نسخ</button><button class="btn sm" data-c="wa" data-k="${esc(c.code)}">واتساب</button><button class="btn sm red" data-c="dl" data-k="${esc(c.code)}">حذف</button></div>`}).join('')||'<p class="note">لا توجد أكواد.</p>'}
+$('#cf').onchange=renderCodes;
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(e){toast('تعذر النسخ، انسخ يدوياً')}}
+$('#cu').onclick=()=>copy(codes.filter(c=>cst(c)==='new').map(c=>c.code).join('\n'));
+$('#cl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,c=codes.find(x=>x.code===k);
+if(b.dataset.c==='cp')copy(k);else if(b.dataset.c==='wa')open('https://wa.me/?text='+encodeURIComponent('كود الدخول إلى أمشو:\n'+k+'\nيعمل '+c.hours+' ساعة من أول استخدام، على جهاز واحد.\nالموقع: '+SITE),'_blank');
+else{try{await api('access_codes?code=eq.'+encodeURIComponent(k),{method:'DELETE'});codes=codes.filter(x=>x.code!==k);renderCodes();toast('تم حذف الكود')}catch(x){toast(x.message)}}};
+</script>
+</body>
+</html>
